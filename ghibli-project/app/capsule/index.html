@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Where Wind Remembers — Time Capsule</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Caveat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- ═══════════════════════════ CANVAS WIND ═══════════════════════════ -->
+<canvas id="windCanvas"></canvas>
+
+<!-- ═══════════════════════════ LOADING SCREEN ═══════════════════════════ -->
+<div id="loadingScreen">
+  <div class="loading-inner">
+    <div class="windmill-wrap">
+      <svg class="windmill" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <g class="windmill-blades" transform-origin="40 40">
+          <ellipse cx="40" cy="18" rx="7" ry="18" fill="#E8C9A0" opacity="0.9"/>
+          <ellipse cx="62" cy="62" rx="18" ry="7" fill="#5AAAD0" opacity="0.9" transform="rotate(60,40,40)"/>
+          <ellipse cx="18" cy="62" rx="18" ry="7" fill="#D8D0B0" opacity="0.9" transform="rotate(-60,40,40)"/>
+        </g>
+        <circle cx="40" cy="40" r="6" fill="#0E2840"/>
+        <line x1="40" y1="46" x2="40" y2="80" stroke="#0E2840" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <p class="loading-text">The wind rises... we must try to live.</p>
+    <div class="loading-bar"><div class="loading-fill"></div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ AUTH SCREEN ═══════════════════════════ -->
+<div id="authScreen" class="screen hidden">
+  <div class="auth-bg-art"></div>
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="crane-logo">
+        <svg viewBox="0 0 60 50" xmlns="http://www.w3.org/2000/svg" class="crane-svg">
+          <path d="M30 5 L15 25 L30 20 L45 25 Z" fill="#E8C9A0" opacity="0.9"/>
+          <path d="M30 20 L20 35 L30 30 L40 35 Z" fill="#5AAAD0" opacity="0.9"/>
+          <path d="M28 30 L22 45 L30 38 Z" fill="#D8D0B0"/>
+          <path d="M32 30 L38 45 L30 38 Z" fill="#D8D0B0"/>
+          <path d="M15 25 L5 20 L20 22 Z" fill="#E8C9A0" opacity="0.7"/>
+          <path d="M45 25 L55 20 L40 22 Z" fill="#E8C9A0" opacity="0.7"/>
+        </svg>
+      </div>
+      <h1 class="auth-title">Where Wind Remembers</h1>
+      <p class="auth-subtitle">A time capsule for two hearts</p>
+    </div>
+
+    <!-- Tab Switch -->
+    <div class="auth-tabs">
+      <button class="tab-btn active" data-tab="login">Return Home</button>
+      <button class="tab-btn" data-tab="signup">Begin Journey</button>
+    </div>
+
+    <!-- Login Form -->
+    <form id="loginForm" class="auth-form">
+      <div class="form-group">
+        <label>Your Name</label>
+        <input type="text" id="loginName" placeholder="e.g. Jiro or Naoko" required />
+      </div>
+      <div class="form-group">
+        <label>Passphrase</label>
+        <input type="password" id="loginPass" placeholder="Your secret phrase" required />
+      </div>
+      <div class="form-group">
+        <label>Your Role</label>
+        <select id="loginRole">
+          <option value="partner1">Partner 1 (Sender)</option>
+          <option value="partner2">Partner 2 (Receiver)</option>
+        </select>
+      </div>
+      <button type="submit" class="btn-primary">Open the Wind Door</button>
+      <p class="auth-error hidden" id="loginError">Passphrase does not match our records.</p>
+    </form>
+
+    <!-- Signup Form -->
+    <form id="signupForm" class="auth-form hidden">
+      <div class="form-group">
+        <label>Couple Name / Story Title</label>
+        <input type="text" id="coupleName" placeholder="e.g. Jiro &amp; Naoko's Letters" required />
+      </div>
+      <div class="form-group">
+        <label>Partner 1 Name</label>
+        <input type="text" id="p1Name" placeholder="Name" required />
+      </div>
+      <div class="form-group">
+        <label>Partner 2 Name</label>
+        <input type="text" id="p2Name" placeholder="Name" required />
+      </div>
+      <div class="form-group">
+        <label>Shared Passphrase</label>
+        <input type="password" id="signupPass" placeholder="Something only you two know" required />
+      </div>
+      <div class="form-group">
+        <label>Anniversary Date</label>
+        <input type="date" id="anniversaryDate" />
+      </div>
+      <div class="form-group">
+        <label>Your Role</label>
+        <select id="signupRole">
+          <option value="partner1">I am Partner 1</option>
+          <option value="partner2">I am Partner 2</option>
+        </select>
+      </div>
+      <button type="submit" class="btn-primary">Begin Our Story</button>
+    </form>
+
+    <div class="auth-demo-note">
+      <span>&#x2728;</span> Demo: Name = <strong>Jiro</strong>, Pass = <strong>windrise</strong>, Role = Partner 1
+    </div>
+  </div>
+  <div class="petal-container" id="authPetals"></div>
+</div>
+
+<!-- ═══════════════════════════ MAIN APP ═══════════════════════════ -->
+<div id="appScreen" class="screen hidden">
+
+  <!-- TOP NAV -->
+  <nav class="top-nav">
+    <div class="nav-brand">
+      <svg viewBox="0 0 30 25" xmlns="http://www.w3.org/2000/svg" class="nav-crane">
+        <path d="M15 2 L7 12 L15 10 L23 12 Z" fill="#E8C9A0"/>
+        <path d="M15 10 L10 18 L15 15 L20 18 Z" fill="#5AAAD0"/>
+        <path d="M14 15 L11 22 L15 19 Z" fill="#D8D0B0"/>
+        <path d="M16 15 L19 22 L15 19 Z" fill="#D8D0B0"/>
+      </svg>
+      <span id="navTitle">Where Wind Remembers</span>
+    </div>
+    <div class="nav-right">
+      <div class="streak-badge" id="streakBadge">
+        <span class="flame">&#x1F525;</span>
+        <span id="streakCount">0</span>
+      </div>
+      <button class="bg-music-btn" id="bgMusicToggle" title="Play background music" onclick="toggleBgMusic()">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+          <path d="M9 3L19 12 9 21V3z"/>
+          <path d="M19 9a3 3 0 010 6" stroke="currentColor" fill="none" stroke-width="1.5"/>
+        </svg>
+      </button>
+      <div class="nav-user" id="navUser">
+        <span id="navUserName">Partner</span>
+        <button class="btn-logout" id="logoutBtn">Leave</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- TABS -->
+  <div class="app-tabs">
+    <button class="app-tab active" data-page="dashboard">Timeline</button>
+    <button class="app-tab" data-page="compose">Compose</button>
+    <button class="app-tab" data-page="gallery">Gallery</button>
+    <button class="app-tab" data-page="music">Music Room</button>
+    <button class="app-tab" data-page="milestones">Milestones</button>
+    <button class="app-tab" data-page="movies">Movies</button>
+    <button class="app-tab" data-page="settings">Settings</button>
+  </div>
+
+  <!-- PAGE: DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="page-hero">
+      <div class="hero-text">
+        <h2 id="heroTitle">Our Story So Far</h2>
+        <p id="heroSubtitle">Every word a paper crane, carried on the wind.</p>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-pill">
+          <span class="stat-num" id="statMessages">0</span>
+          <span class="stat-label">Messages</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-num" id="statPhotos">0</span>
+          <span class="stat-label">Photos</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-num" id="statSongs">0</span>
+          <span class="stat-label">Songs</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-num" id="statDays">0</span>
+          <span class="stat-label">Days Together</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Anniversary Countdown -->
+    <div class="anniversary-card" id="anniversaryCard">
+      <div class="anni-icon">&#x2665;</div>
+      <div class="anni-info">
+        <p class="anni-label">Next Anniversary</p>
+        <p class="anni-countdown" id="anniCountdown">Set your anniversary date in Settings</p>
+      </div>
+    </div>
+
+    <!-- Daily Limits Bar -->
+    <div class="daily-limits-card">
+      <h3 class="section-title">Today's Letters</h3>
+      <div class="limits-grid">
+        <div class="limit-item">
+          <div class="limit-icon">&#x2709;&#xFE0F;</div>
+          <div class="limit-bar-wrap">
+            <div class="limit-bar-fill" id="msgLimitBar" style="width:0%"></div>
+          </div>
+          <span id="msgLimitText">0 / 1</span>
+        </div>
+        <div class="limit-item">
+          <div class="limit-icon">&#x1F4F7;</div>
+          <div class="limit-bar-wrap">
+            <div class="limit-bar-fill" id="photoLimitBar" style="width:0%"></div>
+          </div>
+          <span id="photoLimitText">0 / 1</span>
+        </div>
+        <div class="limit-item">
+          <div class="limit-icon">&#x1F3B5;</div>
+          <div class="limit-bar-wrap">
+            <div class="limit-bar-fill" id="musicLimitBar" style="width:0%"></div>
+          </div>
+          <span id="musicLimitText">0 / 1</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Timeline -->
+    <div class="timeline-section">
+      <h3 class="section-title">Letters on the Wind</h3>
+      <div class="timeline" id="timeline">
+        <!-- Capsules injected here -->
+      </div>
+      <div class="empty-state hidden" id="timelineEmpty">
+        <div class="empty-crane">&#x1F426;</div>
+        <p>No messages yet. Write the first word of your story.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: COMPOSE -->
+  <div class="page hidden" id="page-compose">
+    <div class="compose-hero">
+      <h2>Compose a Letter</h2>
+      <p>Sealed with wind, opened at the right moment.</p>
+    </div>
+
+    <div class="compose-card">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Letter Type</label>
+          <select id="capsuleType">
+            <option value="message">Written Message &#x2709;</option>
+            <option value="photo">Photo Memory &#x1F4F7;</option>
+            <option value="music">Music Note &#x1F3B5;</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Unlock After</label>
+          <select id="unlockAfter">
+            <option value="0">Open Immediately</option>
+            <option value="1">1 Day</option>
+            <option value="3">3 Days</option>
+            <option value="7">1 Week</option>
+            <option value="14">2 Weeks</option>
+            <option value="30">1 Month</option>
+            <option value="90">3 Months</option>
+            <option value="180">6 Months</option>
+            <option value="365">1 Year</option>
+            <option value="custom">Custom Date...</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Custom date input (shown conditionally) -->
+      <div class="form-group hidden" id="customDateGroup">
+        <label>Specific Unlock Date</label>
+        <input type="datetime-local" id="customUnlockDate" />
+      </div>
+
+      <div class="form-group">
+        <label>Title <span class="label-hint">(optional)</span></label>
+        <input type="text" id="capsuleTitle" placeholder="e.g. For the day the cherry blossoms bloom..." />
+      </div>
+
+      <!-- Message area -->
+      <div class="form-group" id="messageGroup">
+        <label>Your Letter</label>
+        <textarea id="capsuleMessage" rows="7" placeholder="Write your heart out... Let the wind carry these words."></textarea>
+        <div class="char-count"><span id="charCount">0</span> / 2000</div>
+      </div>
+
+      <!-- Photo upload -->
+      <div class="form-group hidden" id="photoGroup">
+        <label>Upload a Photo Memory</label>
+        <div class="drop-zone" id="dropZone">
+          <div class="drop-inner">
+            <div class="drop-icon">&#x1F4F7;</div>
+            <p>Drag &amp; drop a photo here</p>
+            <span>or</span>
+            <button type="button" class="btn-secondary" id="browseBtn">Browse Files</button>
+            <input type="file" id="photoInput" accept="image/*" class="hidden" />
+          </div>
+          <img id="photoPreview" class="hidden" alt="Photo preview" />
+        </div>
+        <div class="form-group" style="margin-top:12px">
+          <label>Caption <span class="label-hint">(optional)</span></label>
+          <input type="text" id="photoCaption" placeholder="What does this moment mean to you?" />
+        </div>
+      </div>
+
+      <!-- Music area -->
+      <div class="form-group hidden" id="musicGroup">
+        <label>Song Title</label>
+        <input type="text" id="songTitle" placeholder="e.g. Naoko's Theme" />
+        <label style="margin-top:12px">Artist</label>
+        <input type="text" id="songArtist" placeholder="e.g. Joe Hisaishi" />
+        <label style="margin-top:12px">Why this song?</label>
+        <textarea id="songNote" rows="3" placeholder="Tell the story of this song..."></textarea>
+        <label style="margin-top:12px">Audio File <span class="label-hint">(optional)</span></label>
+        <div class="drop-zone mini" id="musicDropZone">
+          <div class="drop-inner">
+            <div class="drop-icon">&#x1F3B6;</div>
+            <p>Drop audio file here or</p>
+            <button type="button" class="btn-secondary" id="musicBrowseBtn">Browse</button>
+            <input type="file" id="musicInput" accept="audio/*" class="hidden" />
+          </div>
+          <span id="musicFileName" class="music-filename hidden"></span>
+        </div>
+      </div>
+
+      <!-- Tags & mood -->
+      <div class="form-row">
+        <div class="form-group">
+          <label>Mood</label>
+          <div class="mood-picker" id="moodPicker">
+            <button type="button" class="mood-btn active" data-mood="love">&#x2665; Love</button>
+            <button type="button" class="mood-btn" data-mood="longing">&#x1F319; Longing</button>
+            <button type="button" class="mood-btn" data-mood="joy">&#x2600; Joy</button>
+            <button type="button" class="mood-btn" data-mood="nostalgia">&#x1F343; Memory</button>
+            <button type="button" class="mood-btn" data-mood="hope">&#x2728; Hope</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="compose-actions">
+        <button class="btn-primary" id="sendCapsuleBtn">
+          <span class="btn-icon">&#x1F4DC;</span> Seal &amp; Send
+        </button>
+        <button class="btn-ghost" id="clearComposeBtn">Clear</button>
+      </div>
+
+      <div class="compose-notice" id="composeNotice"></div>
+    </div>
+  </div>
+
+  <!-- PAGE: GALLERY -->
+  <div class="page hidden" id="page-gallery">
+    <div class="page-header-simple">
+      <h2>Photo Gallery</h2>
+      <p>Memories kept in light and shadow</p>
+    </div>
+
+    <!-- Gallery Quick Upload -->
+    <div class="gallery-upload-card" id="galleryUploadCard">
+      <div class="gallery-upload-drop" id="galleryDropZone">
+        <div class="gallery-upload-inner">
+          <div class="gallery-upload-icon">🌸</div>
+          <p class="gallery-upload-label">Drop a photo here to add it to the gallery</p>
+          <span class="gallery-upload-or">or</span>
+          <button type="button" class="btn-secondary" id="galleryBrowseBtn">Choose Photo</button>
+          <input type="file" id="galleryPhotoInput" accept="image/*" class="hidden" multiple />
+        </div>
+      </div>
+      <div class="gallery-upload-form hidden" id="galleryUploadForm">
+        <img id="galleryUploadPreview" alt="Preview" />
+        <div class="gallery-upload-fields">
+          <input type="text" id="galleryUploadCaption" placeholder="Add a caption... (optional)" />
+          <div class="gallery-upload-actions">
+            <button class="btn-primary" id="galleryConfirmUpload">✦ Save to Gallery</button>
+            <button class="btn-ghost" id="galleryCancelUpload">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gallery-toolbar">
+      <div class="gallery-filters">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="unlocked">Unlocked</button>
+        <button class="filter-btn" data-filter="locked">Sealed</button>
+      </div>
+      <span class="gallery-count" id="galleryCount"></span>
+    </div>
+
+    <div class="gallery-grid" id="galleryGrid">
+      <!-- Injected dynamically -->
+    </div>
+    <div class="empty-state hidden" id="galleryEmpty">
+      <div class="empty-crane">&#x1F5BC;</div>
+      <p>No photos yet. Drop one above or compose a photo memory.</p>
+    </div>
+  </div>
+
+  <!-- PAGE: MUSIC ROOM -->
+  <div class="page hidden" id="page-music">
+    <div class="music-room-hero">
+      <div class="vinyl-wrap"><div class="vinyl" id="vinylDisc"></div></div>
+      <div class="now-playing" id="nowPlayingSection">
+        <p class="np-label">Now Playing</p>
+        <p class="np-title" id="npTitle">No song selected</p>
+        <p class="np-artist" id="npArtist">Choose a song below</p>
+      </div>
+    </div>
+    <div class="music-controls" id="musicPlayerControls">
+      <button class="ctrl-btn" id="prevBtn">&#x23EE;</button>
+      <button class="ctrl-btn play-btn" id="playPauseBtn">&#x25B6;</button>
+      <button class="ctrl-btn" id="nextBtn">&#x23ED;</button>
+    </div>
+    <div class="music-progress-wrap">
+      <span id="currentTime">0:00</span>
+      <input type="range" id="musicSeek" min="0" max="100" value="0" class="music-seek" />
+      <span id="totalTime">0:00</span>
+    </div>
+    <audio id="audioPlayer"></audio>
+    <div class="music-list-section">
+      <h3 class="section-title">Song Capsules</h3>
+      <div class="music-list" id="musicList">
+        <!-- Injected dynamically -->
+      </div>
+      <div class="empty-state hidden" id="musicEmpty">
+        <div class="empty-crane">&#x1F3B5;</div>
+        <p>No songs sealed yet. Add music in the Compose tab.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: MILESTONES -->
+  <div class="page hidden" id="page-milestones">
+    <div class="page-header-simple">
+      <h2>Milestones &amp; Anniversaries</h2>
+      <p>The calendar of our love</p>
+    </div>
+    <div class="milestones-grid" id="milestonesGrid">
+      <!-- Injected -->
+    </div>
+  </div>
+
+
+  <!-- PAGE: MOVIES -->
+  <div class="page hidden" id="page-movies">
+    <div class="movies-header">
+      <h2>🎬 Movies We Watched</h2>
+      <p>Every film a shared world, every scene a memory between us.</p>
+    </div>
+
+    <div class="movie-add-card">
+      <h3>✦ Add a Movie</h3>
+      <div class="movie-form-row">
+        <div class="form-group">
+          <label>Movie Title</label>
+          <input type="text" id="movieTitle" placeholder="e.g. The Wind Rises" />
+        </div>
+        <div class="form-group">
+          <label>Date Watched</label>
+          <input type="date" id="movieDate" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Movie Poster <span class="label-hint">(optional)</span></label>
+        <div class="movie-poster-drop" id="moviePosterDrop">
+          <div class="movie-poster-drop-inner" id="moviePosterDropInner">
+            <span>🎞️</span>
+            <p>Drop a poster image or</p>
+            <button type="button" class="btn-secondary btn-sm" id="moviePosterBrowseBtn">Browse</button>
+            <input type="file" id="moviePosterInput" accept="image/*" class="hidden" />
+          </div>
+          <img id="moviePosterPreview" class="hidden" alt="Poster preview" />
+          <button type="button" class="movie-poster-clear hidden" id="moviePosterClear">✕</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Your Rating</label>
+        <div class="rating-picker" id="ratingPicker">
+          <button class="rating-star" data-val="1">★</button>
+          <button class="rating-star" data-val="2">★</button>
+          <button class="rating-star" data-val="3">★</button>
+          <button class="rating-star" data-val="4">★</button>
+          <button class="rating-star" data-val="5">★</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>A note about it <span class="label-hint">(optional)</span></label>
+        <textarea id="movieNote" rows="3" placeholder="How did it make you feel? What moment will you remember?"></textarea>
+      </div>
+      <button class="movie-add-btn" id="addMovieBtn">＋ Add to Our List</button>
+    </div>
+
+    <div>
+      <h3 class="section-title" id="moviesCountTitle">Our Films Together</h3>
+      <div class="movies-list" id="moviesList"></div>
+      <div class="movies-empty hidden" id="moviesEmpty">
+        <div class="movies-empty-icon">🎞️</div>
+        <p>No movies added yet. Start with the first film you watched together.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: SETTINGS -->
+  <div class="page hidden" id="page-settings">
+    <div class="page-header-simple">
+      <h2>Story Settings</h2>
+      <p>Tend to the garden of your shared world</p>
+    </div>
+    <div class="settings-card">
+      <h3>Couple Profile</h3>
+      <div class="form-group">
+        <label>Story Title</label>
+        <input type="text" id="settingCupleName" placeholder="Couple name" />
+      </div>
+      <div class="form-group">
+        <label>Partner 1 Name</label>
+        <input type="text" id="settingP1" />
+      </div>
+      <div class="form-group">
+        <label>Partner 2 Name</label>
+        <input type="text" id="settingP2" />
+      </div>
+      <div class="form-group">
+        <label>Anniversary Date</label>
+        <input type="date" id="settingAnniversary" />
+      </div>
+      <button class="btn-primary" id="saveSettingsBtn">Save Changes</button>
+    </div>
+
+    <div class="settings-card">
+      <h3>Data Management</h3>
+      <p class="settings-hint">Export your entire story as a JSON backup, then import it on any device.</p>
+      <div class="settings-actions">
+        <button class="btn-secondary" id="exportBtn">Export Story (JSON)</button>
+        <label class="btn-secondary import-label" for="importInput">Import Story (JSON)</label>
+        <input type="file" id="importInput" accept=".json" class="hidden" />
+      </div>
+    </div>
+
+    <div class="settings-card danger-zone">
+      <h3>Reset</h3>
+      <p class="settings-hint">This permanently deletes all messages, photos, and music. This cannot be undone.</p>
+      <button class="btn-danger" id="resetBtn">Reset All Data</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════ REVEAL MODAL ═══════════════════════════ -->
+<div id="revealModal" class="modal-overlay hidden">
+  <div class="modal-card">
+    <button class="modal-close" id="modalClose">&times;</button>
+    <div class="modal-header">
+      <div class="modal-mood-icon" id="modalMoodIcon"></div>
+      <h2 class="modal-title" id="modalTitle"></h2>
+      <p class="modal-meta" id="modalMeta"></p>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer">
+      <button class="btn-ghost" id="modalCloseBtn">Close</button>
+    </div>
+  </div>
+  <div id="confettiContainer"></div>
+</div>
+
+<!-- ═══════════════════════════ LOCKED MODAL ═══════════════════════════ -->
+<div id="lockedModal" class="modal-overlay hidden">
+  <div class="modal-card locked-card">
+    <button class="modal-close" id="lockedModalClose">&times;</button>
+    <div class="locked-icon">&#x1F512;</div>
+    <h2>Sealed by the Wind</h2>
+    <p id="lockedMessage">This letter will open on its appointed day.</p>
+    <div class="countdown-display" id="lockedCountdown"></div>
+    <button class="btn-ghost" id="lockedCloseBtn">Return to the Wind</button>
+  </div>
+</div>
+
+<!-- Floating cranes container -->
+<div id="cranesContainer"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
